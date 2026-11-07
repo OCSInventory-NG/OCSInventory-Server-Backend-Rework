@@ -30,6 +30,10 @@ def fix_debian_cron_tab_tasks(apps, schema_editor):
         if all(old in target for old, new in parts):
             for old, new in parts:
                 target = target.replace(old, new)
+        target = target.replace(
+            "/var/spool/cron/ /var/spool/cron/crontabs/ 2>/dev/null",
+            "/var/spool/cron/ 2>/dev/null",
+        )
         if target != section.target:
             section.target = target
             section.save()
@@ -47,6 +51,10 @@ def restore_debian_cron_tab_tasks(apps, schema_editor):
     ).select_related("template")
     for section in sections:
         target = section.target
+        target = target.replace(
+            "/var/spool/cron/ 2>/dev/null",
+            "/var/spool/cron/ /var/spool/cron/crontabs/ 2>/dev/null",
+        )
         parts = [
             ('grep -rh --include="*"', 'grep -rH --include="*"'),
             (

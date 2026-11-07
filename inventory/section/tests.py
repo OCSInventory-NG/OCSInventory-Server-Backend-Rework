@@ -180,3 +180,8 @@ class TestLinuxExtendedSectionFixes:
         assert 'grep -rH --include="*"' in section.target
         assert "is_sys=not p.startswith('/var/spool/cron/');" in section.target
         assert "else p.split('/')[-1];" in section.target
+
+    def test_debian_user_crontabs_are_read_once(self):
+        section = shipped_section("Linux Extended (Debian based)", "CRON TAB TASKS")
+
+        assert "/var/spool/cron/crontabs/" not in section.target
