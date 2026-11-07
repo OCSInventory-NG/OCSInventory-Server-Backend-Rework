@@ -159,3 +159,20 @@ class TestFieldFilterBySection:
 
         assert response.status_code == 200
         assert response.data == []
+
+
+def shipped_field(template, section, name):
+    return Field.objects.get(
+        name=name,
+        section__name=section,
+        section__template__name=template,
+        section__template__is_protected=True,
+    )
+
+
+@pytest.mark.django_db
+class TestLinuxExtendedFieldFixes:
+    def test_debian_log_date_reads_the_underscore(self):
+        field = shipped_field("Linux Extended (Debian based)", "UPTIME", "LOG DATE")
+
+        assert field.retrieval_value == "LOG_DATE=(.+)"
