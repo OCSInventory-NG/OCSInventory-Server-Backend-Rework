@@ -183,3 +183,8 @@ class TestLinuxExtendedFieldFixes:
         )
 
         assert field.retrieval_value == r"PROCESSMEMORY=(\S+)"
+
+    def test_debian_tty_reads_the_whole_terminal(self):
+        field = shipped_field("Linux Extended (Debian based)", "RUNNING PROCESS", "TTY")
+
+        assert field.retrieval_value == r"TTY=(\S+)"

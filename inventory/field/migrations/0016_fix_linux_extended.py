@@ -52,6 +52,11 @@ def fix_debian_running_process(apps, schema_editor):
         ).update(retrieval_value=r"PROCESSMEMORY=(\S+)"):
             section.template.save()
 
+        if section.fields.filter(name="TTY", retrieval_value=r"TTY=(\S)").update(
+            retrieval_value=r"TTY=(\S+)"
+        ):
+            section.template.save()
+
 
 def restore_debian_running_process(apps, schema_editor):
     Section = apps.get_model("section", "Section")
@@ -63,6 +68,11 @@ def restore_debian_running_process(apps, schema_editor):
         template__is_protected=True,
     ).select_related("template")
     for section in sections:
+        if section.fields.filter(name="TTY", retrieval_value=r"TTY=(\S+)").update(
+            retrieval_value=r"TTY=(\S)"
+        ):
+            section.template.save()
+
         if section.fields.filter(
             name="PROCESS MEMORY", retrieval_value=r"PROCESSMEMORY=(\S+)"
         ).update(retrieval_value="PROCESSMEMORY=(.+)"):
