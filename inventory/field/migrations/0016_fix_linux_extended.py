@@ -37,6 +37,38 @@ def restore_debian_uptime(apps, schema_editor):
             section.template.save()
 
 
+def fix_debian_running_process(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="RUNNING PROCESS",
+        template__name="Linux Extended (Debian based)",
+        template__os="DEB",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        if section.fields.filter(
+            name="PROCESS MEMORY", retrieval_value="PROCESSMEMORY=(.+)"
+        ).update(retrieval_value=r"PROCESSMEMORY=(\S+)"):
+            section.template.save()
+
+
+def restore_debian_running_process(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="RUNNING PROCESS",
+        template__name="Linux Extended (Debian based)",
+        template__os="DEB",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        if section.fields.filter(
+            name="PROCESS MEMORY", retrieval_value=r"PROCESSMEMORY=(\S+)"
+        ).update(retrieval_value="PROCESSMEMORY=(.+)"):
+            section.template.save()
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("field", "0015_software_identity_fields"),
@@ -44,4 +76,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(fix_debian_uptime, restore_debian_uptime),
+        migrations.RunPython(
+            fix_debian_running_process, restore_debian_running_process
+        ),
     ]

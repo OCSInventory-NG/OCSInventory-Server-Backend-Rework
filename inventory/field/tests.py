@@ -176,3 +176,10 @@ class TestLinuxExtendedFieldFixes:
         field = shipped_field("Linux Extended (Debian based)", "UPTIME", "LOG DATE")
 
         assert field.retrieval_value == "LOG_DATE=(.+)"
+
+    def test_debian_process_memory_stops_at_the_next_key(self):
+        field = shipped_field(
+            "Linux Extended (Debian based)", "RUNNING PROCESS", "PROCESS MEMORY"
+        )
+
+        assert field.retrieval_value == r"PROCESSMEMORY=(\S+)"
