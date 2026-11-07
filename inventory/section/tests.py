@@ -164,3 +164,19 @@ class TestSectionDelete:
 
         assert response.status_code == 204
         assert Field.objects.filter(section_id=section.id).count() == 0
+
+
+def shipped_section(template, name):
+    return Section.objects.get(
+        name=name, template__name=template, template__is_protected=True
+    )
+
+
+@pytest.mark.django_db
+class TestLinuxExtendedSectionFixes:
+    def test_debian_user_crontabs_read_the_user_from_the_path(self):
+        section = shipped_section("Linux Extended (Debian based)", "CRON TAB TASKS")
+
+        assert 'grep -rH --include="*"' in section.target
+        assert "is_sys=not p.startswith('/var/spool/cron/');" in section.target
+        assert "else p.split('/')[-1];" in section.target
