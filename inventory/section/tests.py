@@ -207,3 +207,8 @@ class TestLinuxExtendedSectionFixes:
         assert section.target.startswith(
             "LC_ALL=C ps -eo user=,pid=,pcpu=,pmem=,vsz=,tty=,lstart=,args="
         )
+
+    def test_rhel_system_crontabs_read_the_user_of_each_line(self):
+        section = shipped_section("Linux Extended (RHEL based)", "CRON TAB TASKS")
+
+        assert 'if [ -n "$owner" ]; then user=$owner;' in section.target

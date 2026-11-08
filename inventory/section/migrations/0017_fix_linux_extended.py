@@ -126,6 +126,16 @@ def fix_rhel_cron_tab_tasks(apps, schema_editor):
             r'(find /etc/ /var/spool/ -type f 2>/dev/null | grep -E "cron" | grep -vE "init\.d|systemd|sysconfig|omc|pam\.d") | while read fic;',
             "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null | while read fic;",
         )
+        parts = [
+            ('do user=$(echo "$fic"', 'do owner=$(echo "$fic"'),
+            (
+                'if [ -n "$user" ]; then minute=',
+                'if [ -n "$owner" ]; then user=$owner; minute=',
+            ),
+        ]
+        if all(old in target for old, new in parts):
+            for old, new in parts:
+                target = target.replace(old, new)
         if target != section.target:
             section.target = target
             section.save()
@@ -143,6 +153,16 @@ def restore_rhel_cron_tab_tasks(apps, schema_editor):
     ).select_related("template")
     for section in sections:
         target = section.target
+        parts = [
+            ('do user=$(echo "$fic"', 'do owner=$(echo "$fic"'),
+            (
+                'if [ -n "$user" ]; then minute=',
+                'if [ -n "$owner" ]; then user=$owner; minute=',
+            ),
+        ]
+        if all(new in target for old, new in parts):
+            for old, new in parts:
+                target = target.replace(new, old)
         target = target.replace(
             "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null | while read fic;",
             r'(find /etc/ /var/spool/ -type f 2>/dev/null | grep -E "cron" | grep -vE "init\.d|systemd|sysconfig|omc|pam\.d") | while read fic;',
