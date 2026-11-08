@@ -190,3 +190,10 @@ class TestLinuxExtendedSectionFixes:
         section = shipped_section("Linux Extended (RHEL based)", "SECURITY CERTIFICATE")
 
         assert r"\nAUTHORITY=%s\n" in section.target
+
+    def test_rhel_crontabs_are_the_files_cron_reads(self):
+        section = shipped_section("Linux Extended (RHEL based)", "CRON TAB TASKS")
+
+        assert section.target.startswith(
+            "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null"
+        )

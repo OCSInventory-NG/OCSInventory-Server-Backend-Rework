@@ -111,6 +111,48 @@ def restore_rhel_security_certificate(apps, schema_editor):
             section.template.save()
 
 
+def fix_rhel_cron_tab_tasks(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="CRON TAB TASKS",
+        template__name="Linux Extended (RHEL based)",
+        template__os="RHEL",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        target = section.target
+        target = target.replace(
+            r'(find /etc/ /var/spool/ -type f 2>/dev/null | grep -E "cron" | grep -vE "init\.d|systemd|sysconfig|omc|pam\.d") | while read fic;',
+            "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null | while read fic;",
+        )
+        if target != section.target:
+            section.target = target
+            section.save()
+            section.template.save()
+
+
+def restore_rhel_cron_tab_tasks(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="CRON TAB TASKS",
+        template__name="Linux Extended (RHEL based)",
+        template__os="RHEL",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        target = section.target
+        target = target.replace(
+            "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null | while read fic;",
+            r'(find /etc/ /var/spool/ -type f 2>/dev/null | grep -E "cron" | grep -vE "init\.d|systemd|sysconfig|omc|pam\.d") | while read fic;',
+        )
+        if target != section.target:
+            section.target = target
+            section.save()
+            section.template.save()
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("section", "0016_software_identity_sections"),
@@ -121,4 +163,5 @@ class Migration(migrations.Migration):
         migrations.RunPython(
             fix_rhel_security_certificate, restore_rhel_security_certificate
         ),
+        migrations.RunPython(fix_rhel_cron_tab_tasks, restore_rhel_cron_tab_tasks),
     ]
