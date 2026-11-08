@@ -75,6 +75,42 @@ def restore_debian_cron_tab_tasks(apps, schema_editor):
             section.template.save()
 
 
+def fix_rhel_security_certificate(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="SECURITY CERTIFICATE",
+        template__name="Linux Extended (RHEL based)",
+        template__os="RHEL",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        target = section.target
+        target = target.replace(r"\nAUTORITY=%s\n", r"\nAUTHORITY=%s\n")
+        if target != section.target:
+            section.target = target
+            section.save()
+            section.template.save()
+
+
+def restore_rhel_security_certificate(apps, schema_editor):
+    Section = apps.get_model("section", "Section")
+
+    sections = Section.objects.filter(
+        name="SECURITY CERTIFICATE",
+        template__name="Linux Extended (RHEL based)",
+        template__os="RHEL",
+        template__is_protected=True,
+    ).select_related("template")
+    for section in sections:
+        target = section.target
+        target = target.replace(r"\nAUTHORITY=%s\n", r"\nAUTORITY=%s\n")
+        if target != section.target:
+            section.target = target
+            section.save()
+            section.template.save()
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("section", "0016_software_identity_sections"),
@@ -82,4 +118,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(fix_debian_cron_tab_tasks, restore_debian_cron_tab_tasks),
+        migrations.RunPython(
+            fix_rhel_security_certificate, restore_rhel_security_certificate
+        ),
     ]

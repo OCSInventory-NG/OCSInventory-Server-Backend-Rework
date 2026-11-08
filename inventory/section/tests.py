@@ -185,3 +185,8 @@ class TestLinuxExtendedSectionFixes:
         section = shipped_section("Linux Extended (Debian based)", "CRON TAB TASKS")
 
         assert "/var/spool/cron/crontabs/" not in section.target
+
+    def test_rhel_certificates_print_the_authority(self):
+        section = shipped_section("Linux Extended (RHEL based)", "SECURITY CERTIFICATE")
+
+        assert r"\nAUTHORITY=%s\n" in section.target
