@@ -188,3 +188,10 @@ class TestLinuxExtendedFieldFixes:
         field = shipped_field("Linux Extended (Debian based)", "RUNNING PROCESS", "TTY")
 
         assert field.retrieval_value == r"TTY=(\S+)"
+
+    def test_debian_firewall_comment_reads_up_to_other(self):
+        field = shipped_field(
+            "Linux Extended (Debian based)", "FIREWALL RULES", "COMMENT"
+        )
+
+        assert field.retrieval_value == "COMMENT=(.*?) OTHER="
