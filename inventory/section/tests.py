@@ -197,3 +197,13 @@ class TestLinuxExtendedSectionFixes:
         assert section.target.startswith(
             "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null"
         )
+
+    @pytest.mark.parametrize(
+        "template", ["Linux Extended (Debian based)", "Linux Extended (RHEL based)"]
+    )
+    def test_processes_read_the_full_start_date(self, template):
+        section = shipped_section(template, "RUNNING PROCESS")
+
+        assert section.target.startswith(
+            "LC_ALL=C ps -eo user=,pid=,pcpu=,pmem=,vsz=,tty=,lstart=,args="
+        )
