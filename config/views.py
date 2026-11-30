@@ -1,8 +1,15 @@
 from config.models import Config
-from config.serializers import ConfigSerializer, ServerInfoSerializer
-from config.services import ServerInfoService
+from config.serializers import (
+    ConfigSerializer,
+    ServerInfoSerializer,
+    TelemetrySettingsSerializer,
+)
+from config.services import ServerInfoService, TelemetrySettingsService
+from drf_spectacular.utils import extend_schema
 from ocsinventory_backend.ocs_framework import viewsets
 from permission.permissions import DefaultModelPermissions
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 
@@ -26,6 +33,20 @@ class ConfigViewSet(viewsets.OCSViewSet):
     queryset = Config.objects.all()
     serializer_class = ConfigSerializer
     model = Config
+
+    @extend_schema(
+        description="Telemetry switch and sampling rate in percent, readable by "
+        "any logged-in user. A missing or invalid setting reads as disabled.",
+        responses=TelemetrySettingsSerializer,
+    )
+    @action(
+        detail=False,
+        methods=["get"],
+        permission_classes=[IsAuthenticated],
+        url_path="telemetry-settings",
+    )
+    def telemetry_settings(self, request):
+        return Response(TelemetrySettingsService.get_telemetry_settings())
 
 
 class ServerInfoViewSet(viewsets.OCSViewSet):

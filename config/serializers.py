@@ -43,3 +43,8 @@ class ServerInfoSerializer(serializers.Serializer):
     python_libs_version = serializers.DictField(
         child=serializers.CharField(allow_null=True), allow_empty=True
     )
+
+
+class TelemetrySettingsSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    sample_rate = serializers.FloatField(min_value=0, max_value=100)

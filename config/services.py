@@ -111,3 +111,33 @@ class ServerInfoService:
                 except PackageNotFoundError:
                     continue
         return versions
+
+
+class TelemetrySettingsService:
+    DISABLED = {"enabled": False, "sample_rate": 0}
+
+    @classmethod
+    def get_telemetry_settings(cls):
+        """Settings of the "telemetry" config row, DISABLED if missing or invalid"""
+        row = Config.objects.filter(name="telemetry").first()
+        if row is None or not isinstance(row.value, list):
+            return cls.DISABLED
+
+        enabled = cls.get_parameter_value(row.value, "telemetry_enabled")
+        sample_rate = cls.get_parameter_value(row.value, "telemetry_sample_rate")
+
+        if not isinstance(enabled, bool):
+            return cls.DISABLED
+        if isinstance(sample_rate, bool) or not isinstance(sample_rate, (int, float)):
+            return cls.DISABLED
+        if not 0 <= sample_rate <= 100:
+            return cls.DISABLED
+
+        return {"enabled": enabled, "sample_rate": sample_rate}
+
+    @staticmethod
+    def get_parameter_value(parameters, name):
+        for parameter in parameters:
+            if isinstance(parameter, dict) and parameter.get("name") == name:
+                return parameter.get("value")
+        return None
