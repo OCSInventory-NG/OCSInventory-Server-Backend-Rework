@@ -7397,6 +7397,360 @@ paths:
       responses:
         '204':
           description: No response body
+  /cpe_aliases/:
+    get:
+      operationId: cpe_aliases_list
+      description: Other NVD names of CPE products, read by the vulnerability scan.
+      parameters:
+      - in: query
+        name: alias
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: query
+        name: id
+        schema:
+          type: integer
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: product
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - cpe_aliases
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCpeAliasList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedCpeAliasList'
+          description: ''
+    post:
+      operationId: cpe_aliases_create
+      description: |-
+        Handle post request, suitable for single and multi creation
+
+        Args:
+            request ([dict]): can be dict or list of dicts
+
+        Returns:
+            [type]: [description]
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - cpe_aliases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+          description: ''
+  /cpe_aliases/{id}/:
+    get:
+      operationId: cpe_aliases_retrieve
+      description: Other NVD names of CPE products, read by the vulnerability scan.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cpe alias.
+        required: true
+      tags:
+      - cpe_aliases
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+          description: ''
+    put:
+      operationId: cpe_aliases_update
+      description: Other NVD names of CPE products, read by the vulnerability scan.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cpe alias.
+        required: true
+      tags:
+      - cpe_aliases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/CpeAlias'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+          description: ''
+    patch:
+      operationId: cpe_aliases_partial_update
+      description: Other NVD names of CPE products, read by the vulnerability scan.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cpe alias.
+        required: true
+      tags:
+      - cpe_aliases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCpeAlias'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCpeAlias'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCpeAlias'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PatchedCpeAlias'
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CpeAlias'
+          description: ''
+    delete:
+      operationId: cpe_aliases_destroy
+      description: Other NVD names of CPE products, read by the vulnerability scan.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cpe alias.
+        required: true
+      tags:
+      - cpe_aliases
+      security:
+      - knoxApiToken: []
+      responses:
+        '204':
+          description: No response body
+  /cpe_products/:
+    get:
+      operationId: cpe_products_list
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: product
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: vendor
+        schema:
+          type: string
+      tags:
+      - cpe_products
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCpeProductList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedCpeProductList'
+          description: ''
+  /cpe_products/{id}/:
+    get:
+      operationId: cpe_products_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cpe product.
+        required: true
+      tags:
+      - cpe_products
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CpeProduct'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CpeProduct'
+          description: ''
   /dashboard/chart/:
     get:
       operationId: dashboard_chart_list
@@ -9146,6 +9500,286 @@ paths:
       responses:
         '204':
           description: No response body
+  /distro_releases/:
+    get:
+      operationId: distro_releases_list
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: base
+        schema:
+          type: string
+      - in: query
+        name: codename
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: query
+        name: id
+        schema:
+          type: integer
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: version
+        schema:
+          type: string
+      tags:
+      - distro_releases
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDistroReleaseList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedDistroReleaseList'
+          description: ''
+    post:
+      operationId: distro_releases_create
+      description: |-
+        Handle post request, suitable for single and multi creation
+
+        Args:
+            request ([dict]): can be dict or list of dicts
+
+        Returns:
+            [type]: [description]
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - distro_releases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+          description: ''
+  /distro_releases/{id}/:
+    get:
+      operationId: distro_releases_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this distro release.
+        required: true
+      tags:
+      - distro_releases
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+          description: ''
+    put:
+      operationId: distro_releases_update
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this distro release.
+        required: true
+      tags:
+      - distro_releases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/DistroRelease'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+          description: ''
+    patch:
+      operationId: distro_releases_partial_update
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this distro release.
+        required: true
+      tags:
+      - distro_releases
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDistroRelease'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDistroRelease'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDistroRelease'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PatchedDistroRelease'
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/DistroRelease'
+          description: ''
+    delete:
+      operationId: distro_releases_destroy
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this distro release.
+        required: true
+      tags:
+      - distro_releases
+      security:
+      - knoxApiToken: []
+      responses:
+        '204':
+          description: No response body
   /extensions/:
     get:
       operationId: extensions_list
@@ -9562,6 +10196,10 @@ paths:
           type: string
       - in: query
         name: section
+        schema:
+          type: number
+      - in: query
+        name: template
         schema:
           type: number
       tags:
@@ -11604,6 +12242,282 @@ paths:
       responses:
         '204':
           description: No response body
+  /package_origins/:
+    get:
+      operationId: package_origins_list
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: distribution
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: query
+        name: id
+        schema:
+          type: integer
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: name
+        schema:
+          type: string
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - package_origins
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPackageOriginList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedPackageOriginList'
+          description: ''
+    post:
+      operationId: package_origins_create
+      description: |-
+        Handle post request, suitable for single and multi creation
+
+        Args:
+            request ([dict]): can be dict or list of dicts
+
+        Returns:
+            [type]: [description]
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - package_origins
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+          description: ''
+  /package_origins/{id}/:
+    get:
+      operationId: package_origins_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package origin.
+        required: true
+      tags:
+      - package_origins
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+          description: ''
+    put:
+      operationId: package_origins_update
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package origin.
+        required: true
+      tags:
+      - package_origins
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PackageOrigin'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+          description: ''
+    patch:
+      operationId: package_origins_partial_update
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package origin.
+        required: true
+      tags:
+      - package_origins
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOrigin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOrigin'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOrigin'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOrigin'
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PackageOrigin'
+          description: ''
+    delete:
+      operationId: package_origins_destroy
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this package origin.
+        required: true
+      tags:
+      - package_origins
+      security:
+      - knoxApiToken: []
+      responses:
+        '204':
+          description: No response body
   /permissions/:
     get:
       operationId: permissions_list
@@ -11734,6 +12648,15 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/PaginatedInventoryBaseList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchError'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/SearchError'
           description: ''
         '500':
           content:
@@ -12960,6 +13883,10 @@ paths:
             viewsets ([ModelViewSet])
       parameters:
       - in: query
+        name: architecture
+        schema:
+          type: string
+      - in: query
         name: format
         schema:
           type: string
@@ -12970,6 +13897,22 @@ paths:
         name: id
         schema:
           type: integer
+      - in: query
+        name: identity__status
+        schema:
+          type: string
+          enum:
+          - matched
+          - none
+          - review
+          - unsupported
+          - validated
+        description: |-
+          * `matched` - matched
+          * `validated` - validated
+          * `review` - review
+          * `none` - none
+          * `unsupported` - unsupported
       - in: query
         name: installation_number
         schema:
@@ -13005,9 +13948,25 @@ paths:
         schema:
           type: string
       - in: query
+        name: package_format
+        schema:
+          type: string
+      - in: query
+        name: package_origin
+        schema:
+          type: string
+      - in: query
         name: patch_version
         schema:
           type: integer
+      - in: query
+        name: platform_family
+        schema:
+          type: string
+      - in: query
+        name: platform_key
+        schema:
+          type: string
       - in: query
         name: publisher
         schema:
@@ -13016,6 +13975,14 @@ paths:
         required: false
         in: query
         description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: source_package
+        schema:
+          type: string
+      - in: query
+        name: source_version
         schema:
           type: string
       - in: query
@@ -13244,6 +14211,374 @@ paths:
       responses:
         '204':
           description: No response body
+  /software_identities/:
+    get:
+      operationId: software_identities_list
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: entry
+        schema:
+          type: integer
+      - in: query
+        name: family
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: match_key
+        schema:
+          type: string
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: product
+        schema:
+          type: string
+      - in: query
+        name: reason
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - matched
+          - none
+          - review
+          - unsupported
+          - validated
+        description: |-
+          * `matched` - matched
+          * `validated` - validated
+          * `review` - review
+          * `none` - none
+          * `unsupported` - unsupported
+      tags:
+      - software_identities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSoftwareIdentityList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedSoftwareIdentityList'
+          description: ''
+  /software_identities/{id}/:
+    get:
+      operationId: software_identities_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this software identity.
+        required: true
+      tags:
+      - software_identities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+          description: ''
+  /software_identities/review/:
+    get:
+      operationId: software_identities_review_retrieve
+      description: |-
+        Products to check, one row per key, on most machines first: waiting
+        for an admin (status review, the default) or identified automatically
+        (status matched, Windows and macOS: Linux packages have no catalog).
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - software_identities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+          description: ''
+  /software_identities/summary/:
+    get:
+      operationId: software_identities_summary_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - software_identities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/SoftwareIdentity'
+          description: ''
+  /software_identity_decisions/:
+    get:
+      operationId: software_identity_decisions_list
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: family
+        schema:
+          type: string
+          enum:
+          - macos
+          - windows
+        description: |-
+          * `windows` - windows
+          * `macos` - macos
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: match_key
+        schema:
+          type: string
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: product
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - software_identity_decisions
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIdentityDecisionList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedIdentityDecisionList'
+          description: ''
+    post:
+      operationId: software_identity_decisions_create
+      description: |-
+        Handle post request, suitable for single and multi creation
+
+        Args:
+            request ([dict]): can be dict or list of dicts
+
+        Returns:
+            [type]: [description]
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - software_identity_decisions
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IdentityDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdentityDecision'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentityDecision'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/IdentityDecision'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityDecision'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/IdentityDecision'
+          description: ''
+  /software_identity_decisions/{id}/:
+    get:
+      operationId: software_identity_decisions_retrieve
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this identity decision.
+        required: true
+      tags:
+      - software_identity_decisions
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityDecision'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/IdentityDecision'
+          description: ''
+    delete:
+      operationId: software_identity_decisions_destroy
+      description: |-
+        This class will define the general view behavior for the framework
+
+        Args:
+            viewsets ([ModelViewSet])
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this identity decision.
+        required: true
+      tags:
+      - software_identity_decisions
+      security:
+      - knoxApiToken: []
+      responses:
+        '204':
+          description: No response body
   /software_mapping/:
     get:
       operationId: software_mapping_list
@@ -13253,6 +14588,10 @@ paths:
         Args:
             viewsets ([ModelViewSet])
       parameters:
+      - in: query
+        name: architecture
+        schema:
+          type: integer
       - in: query
         name: format
         schema:
@@ -13295,11 +14634,39 @@ paths:
         schema:
           type: string
       - in: query
+        name: os_codename
+        schema:
+          type: integer
+      - in: query
+        name: os_id
+        schema:
+          type: integer
+      - in: query
+        name: os_like
+        schema:
+          type: integer
+      - in: query
+        name: os_release
+        schema:
+          type: integer
+      - in: query
+        name: package_format
+        schema:
+          type: integer
+      - in: query
+        name: package_origin
+        schema:
+          type: integer
+      - in: query
         name: patch_version
         schema:
           type: integer
       - in: query
         name: publisher
+        schema:
+          type: integer
+      - in: query
+        name: running_kernel
         schema:
           type: integer
       - name: search
@@ -13310,6 +14677,14 @@ paths:
           type: string
       - in: query
         name: section
+        schema:
+          type: integer
+      - in: query
+        name: source_package
+        schema:
+          type: integer
+      - in: query
+        name: source_version
         schema:
           type: integer
       - in: query
@@ -14800,6 +16175,662 @@ paths:
       responses:
         '204':
           description: No response body
+  /vulnerabilities/:
+    get:
+      operationId: vulnerabilities_list
+      description: |-
+        Vulnerabilities open on the fleet's machines, from their exposures,
+        exclusions applied, in the active priority order.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: vuln_id
+        schema:
+          type: string
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVulnerabilityList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedVulnerabilityList'
+          description: ''
+  /vulnerabilities/{vuln_id}/:
+    get:
+      operationId: vulnerabilities_retrieve
+      description: |-
+        Vulnerabilities open on the fleet's machines, from their exposures,
+        exclusions applied, in the active priority order.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: vuln_id
+        schema:
+          type: string
+          pattern: ^[^/]+$
+        required: true
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerabilities/asset-summary/:
+    get:
+      operationId: vulnerabilities_asset_summary_retrieve
+      description: |-
+        The security of the machines of asset__in, for the asset list: status
+        (excluded, not_scanned, the worst level of the open vulnerabilities
+        or not_vulnerable), vulnerabilities, those with a fix, per level.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerabilities/coverage/:
+    get:
+      operationId: vulnerabilities_coverage_retrieve
+      description: |-
+        Vulnerabilities open on the fleet's machines, from their exposures,
+        exclusions applied, in the active priority order.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerabilities/machines/:
+    get:
+      operationId: vulnerabilities_machines_retrieve
+      description: |-
+        The machines with their coverage, the machines not covered first:
+        status, reason and family filters, ordering on a column.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerabilities/sources/:
+    get:
+      operationId: vulnerabilities_sources_retrieve
+      description: |-
+        Vulnerabilities open on the fleet's machines, from their exposures,
+        exclusions applied, in the active priority order.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerabilities/summary/:
+    get:
+      operationId: vulnerabilities_summary_retrieve
+      description: Totals of the list with the same filters, in one request.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerabilities
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Vulnerability'
+          description: ''
+  /vulnerability_exclusions/:
+    get:
+      operationId: vulnerability_exclusions_list
+      description: Exclusions; ?active=true|false keeps those in force, or the expired
+        ones.
+      parameters:
+      - in: query
+        name: asset
+        schema:
+          type: integer
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: query
+        name: group
+        schema:
+          type: integer
+      - in: query
+        name: id
+        schema:
+          type: integer
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: user
+        schema:
+          type: integer
+      - in: query
+        name: vuln_id
+        schema:
+          type: string
+      tags:
+      - vulnerability_exclusions
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExclusionList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedExclusionList'
+          description: ''
+    post:
+      operationId: vulnerability_exclusions_create
+      description: |-
+        Handle post request, suitable for single and multi creation
+
+        Args:
+            request ([dict]): can be dict or list of dicts
+
+        Returns:
+            [type]: [description]
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerability_exclusions
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+          description: ''
+  /vulnerability_exclusions/{id}/:
+    get:
+      operationId: vulnerability_exclusions_retrieve
+      description: Exclusions; ?active=true|false keeps those in force, or the expired
+        ones.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this exclusion.
+        required: true
+      tags:
+      - vulnerability_exclusions
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+          description: ''
+    put:
+      operationId: vulnerability_exclusions_update
+      description: Exclusions; ?active=true|false keeps those in force, or the expired
+        ones.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this exclusion.
+        required: true
+      tags:
+      - vulnerability_exclusions
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/Exclusion'
+        required: true
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+          description: ''
+    patch:
+      operationId: vulnerability_exclusions_partial_update
+      description: Exclusions; ?active=true|false keeps those in force, or the expired
+        ones.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this exclusion.
+        required: true
+      tags:
+      - vulnerability_exclusions
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExclusion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExclusion'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExclusion'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/PatchedExclusion'
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exclusion'
+          description: ''
+    delete:
+      operationId: vulnerability_exclusions_destroy
+      description: Exclusions; ?active=true|false keeps those in force, or the expired
+        ones.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this exclusion.
+        required: true
+      tags:
+      - vulnerability_exclusions
+      security:
+      - knoxApiToken: []
+      responses:
+        '204':
+          description: No response body
+  /vulnerability_exposures/:
+    get:
+      operationId: vulnerability_exposures_list
+      description: A machine's exposures, open or closed, and the state of its software.
+      parameters:
+      - in: query
+        name: asset
+        schema:
+          type: integer
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: resolution
+        schema:
+          type: string
+          enum:
+          - fixed
+          - identity_changed
+          - out_of_window
+          - uninstalled
+          - withdrawn
+        description: |-
+          * `fixed` - fixed
+          * `uninstalled` - uninstalled
+          * `withdrawn` - withdrawn
+          * `identity_changed` - identity_changed
+          * `out_of_window` - out_of_window
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: vulnerability
+        schema:
+          type: integer
+      tags:
+      - vulnerability_exposures
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExposureList'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/PaginatedExposureList'
+          description: ''
+  /vulnerability_exposures/{id}/:
+    get:
+      operationId: vulnerability_exposures_retrieve
+      description: A machine's exposures, open or closed, and the state of its software.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this exposure.
+        required: true
+      tags:
+      - vulnerability_exposures
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+          description: ''
+  /vulnerability_exposures/software/:
+    get:
+      operationId: vulnerability_exposures_software_retrieve
+      description: The software of a machine with the state of each installation.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerability_exposures
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+          description: ''
+  /vulnerability_exposures/summary/:
+    get:
+      operationId: vulnerability_exposures_summary_retrieve
+      description: The counts of a machine's tiles and tabs.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - xml
+      tags:
+      - vulnerability_exposures
+      security:
+      - knoxApiToken: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/Exposure'
+          description: ''
 components:
   schemas:
     AccountinfoConfig:
@@ -15333,6 +17364,47 @@ components:
       required:
       - name
       - value
+    CpeAlias:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: string
+          maxLength: 511
+        alias:
+          type: string
+          maxLength: 511
+      required:
+      - alias
+      - id
+      - product
+    CpeProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vendor:
+          type: string
+          maxLength: 255
+        product:
+          type: string
+          maxLength: 255
+        key:
+          type: string
+          readOnly: true
+        popularity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+      required:
+      - id
+      - key
+      - product
+      - vendor
     CustomEOLExtendedSupport:
       type: object
       properties:
@@ -15454,13 +17526,31 @@ components:
       type: object
       properties:
         method:
-          $ref: '#/components/schemas/MethodEnum'
+          $ref: '#/components/schemas/DebugCallMethodEnum'
         path:
           type: string
           maxLength: 2048
       required:
       - method
       - path
+    DebugCallMethodEnum:
+      enum:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+      - HEAD
+      type: string
+      description: |-
+        * `GET` - GET
+        * `POST` - POST
+        * `PUT` - PUT
+        * `PATCH` - PATCH
+        * `DELETE` - DELETE
+        * `OPTIONS` - OPTIONS
+        * `HEAD` - HEAD
     DebugResolve:
       type: object
       properties:
@@ -15470,6 +17560,163 @@ components:
             $ref: '#/components/schemas/DebugCall'
       required:
       - calls
+    DistroRelease:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        base:
+          type: string
+          maxLength: 32
+        version:
+          type: string
+          maxLength: 16
+        codename:
+          type: string
+          maxLength: 32
+        standard_support_end:
+          type: string
+          format: date
+          nullable: true
+        support_end:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - base
+      - codename
+      - id
+      - version
+    Exclusion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vuln_id:
+          type: string
+          maxLength: 128
+        asset:
+          type: integer
+          nullable: true
+        asset_name:
+          type: string
+          readOnly: true
+          default: ''
+        group:
+          type: integer
+          nullable: true
+        group_name:
+          type: string
+          readOnly: true
+          default: ''
+        comment:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+          default: ''
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        active:
+          type: boolean
+          readOnly: true
+      required:
+      - active
+      - asset_name
+      - comment
+      - created_at
+      - group_name
+      - id
+      - user
+      - user_name
+    Exposure:
+      type: object
+      description: Describes the model for the API schema; rows are built by security.reading.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        asset:
+          type: integer
+          readOnly: true
+        vulnerability:
+          type: integer
+          readOnly: true
+        scheme:
+          type: string
+          readOnly: true
+        product:
+          type: string
+          readOnly: true
+        software_name:
+          type: string
+          readOnly: true
+        version:
+          type: string
+          readOnly: true
+        fixed_version:
+          type: string
+          readOnly: true
+        fix_channel:
+          type: string
+          readOnly: true
+        method:
+          allOf:
+          - $ref: '#/components/schemas/ExposureMethodEnum'
+          readOnly: true
+        first_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen:
+          type: string
+          format: date-time
+          readOnly: true
+        closed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        resolution:
+          allOf:
+          - $ref: '#/components/schemas/ResolutionEnum'
+          readOnly: true
+      required:
+      - asset
+      - closed_at
+      - first_seen
+      - fix_channel
+      - fixed_version
+      - id
+      - last_seen
+      - method
+      - product
+      - resolution
+      - scheme
+      - software_name
+      - version
+      - vulnerability
+    ExposureMethodEnum:
+      enum:
+      - osv
+      - nvd_range
+      - nvd_exact
+      type: string
+      description: |-
+        * `osv` - osv
+        * `nvd_range` - nvd_range
+        * `nvd_exact` - nvd_exact
     Extension:
       type: object
       description: This serialize class provide the API representation
@@ -15500,6 +17747,14 @@ components:
       - django_app
       - id
       - name
+    FamilyEnum:
+      enum:
+      - windows
+      - macos
+      type: string
+      description: |-
+        * `windows` - windows
+        * `macos` - macos
     Field:
       type: object
       description: This serialize class provide the API representation
@@ -15653,6 +17908,36 @@ components:
       - id
       - scheduler
       - status
+    IdentityDecision:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        family:
+          $ref: '#/components/schemas/FamilyEnum'
+        match_key:
+          type: string
+          maxLength: 255
+        product:
+          type: string
+          nullable: true
+          maxLength: 511
+        user:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - family
+      - id
+      - match_key
+      - product
+      - user
     InventoryBase:
       type: object
       description: Serializer class for Base
@@ -15798,24 +18083,6 @@ components:
       - comment
       - id
       - timestamp
-    MethodEnum:
-      enum:
-      - GET
-      - POST
-      - PUT
-      - PATCH
-      - DELETE
-      - OPTIONS
-      - HEAD
-      type: string
-      description: |-
-        * `GET` - GET
-        * `POST` - POST
-        * `PUT` - PUT
-        * `PATCH` - PATCH
-        * `DELETE` - DELETE
-        * `OPTIONS` - OPTIONS
-        * `HEAD` - HEAD
     MyAccount:
       type: object
       description: |-
@@ -16055,6 +18322,24 @@ components:
       - id
       - name
       - result
+    PackageOrigin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 128
+        distribution:
+          type: string
+          maxLength: 32
+        extended:
+          type: boolean
+      required:
+      - distribution
+      - id
+      - name
     PaginatedAccountinfoConfigList:
       type: object
       required:
@@ -16400,6 +18685,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Config'
+    PaginatedCpeAliasList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CpeAlias'
+    PaginatedCpeProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CpeProduct'
     PaginatedCustomEOLExtendedSupportList:
       type: object
       required:
@@ -16469,6 +18800,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DashboardLayout'
+    PaginatedDistroReleaseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DistroRelease'
+    PaginatedExclusionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exclusion'
+    PaginatedExposureList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exposure'
     PaginatedExtensionList:
       type: object
       required:
@@ -16584,6 +18984,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/History'
+    PaginatedIdentityDecisionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityDecision'
     PaginatedInventoryBaseList:
       type: object
       required:
@@ -16814,6 +19237,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Package'
+    PaginatedPackageOriginList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageOrigin'
     PaginatedPermissionList:
       type: object
       required:
@@ -17044,6 +19490,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SoftwareDictionary'
+    PaginatedSoftwareIdentityList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SoftwareIdentity'
     PaginatedSoftwareMappingList:
       type: object
       required:
@@ -17159,6 +19628,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VirtualCol'
+    PaginatedVulnerabilityList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vulnerability'
     PaginatedWindowsBuildMappingList:
       type: object
       required:
@@ -17507,6 +19999,18 @@ components:
           type: string
           maxLength: 100
         value: {}
+    PatchedCpeAlias:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: string
+          maxLength: 511
+        alias:
+          type: string
+          maxLength: 511
     PatchedCustomEOLExtendedSupport:
       type: object
       properties:
@@ -17559,6 +20063,72 @@ components:
           type: string
           maxLength: 100
         layout: {}
+    PatchedDistroRelease:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        base:
+          type: string
+          maxLength: 32
+        version:
+          type: string
+          maxLength: 16
+        codename:
+          type: string
+          maxLength: 32
+        standard_support_end:
+          type: string
+          format: date
+          nullable: true
+        support_end:
+          type: string
+          format: date
+          nullable: true
+    PatchedExclusion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vuln_id:
+          type: string
+          maxLength: 128
+        asset:
+          type: integer
+          nullable: true
+        asset_name:
+          type: string
+          readOnly: true
+          default: ''
+        group:
+          type: integer
+          nullable: true
+        group_name:
+          type: string
+          readOnly: true
+          default: ''
+        comment:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        user:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+          default: ''
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        active:
+          type: boolean
+          readOnly: true
     PatchedExtension:
       type: object
       description: This serialize class provide the API representation
@@ -17983,6 +20553,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Result'
+    PatchedPackageOrigin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 128
+        distribution:
+          type: string
+          maxLength: 32
+        extended:
+          type: boolean
     PatchedResult:
       type: object
       description: This serializer class provides the API representation
@@ -18263,6 +20847,34 @@ components:
           minimum: -9223372036854775808
           format: int64
           nullable: true
+        platform_family:
+          type: string
+          nullable: true
+          maxLength: 16
+        platform_key:
+          type: string
+          nullable: true
+          maxLength: 64
+        architecture:
+          type: string
+          nullable: true
+          maxLength: 64
+        package_format:
+          type: string
+          nullable: true
+          maxLength: 64
+        source_package:
+          type: string
+          nullable: true
+          maxLength: 255
+        source_version:
+          type: string
+          nullable: true
+          maxLength: 128
+        package_origin:
+          type: string
+          nullable: true
+          maxLength: 128
         assets:
           type: array
           items:
@@ -18274,6 +20886,15 @@ components:
           readOnly: true
         installation_number:
           type: integer
+          readOnly: true
+        identity_status:
+          type: string
+          readOnly: true
+        identity_product:
+          type: string
+          readOnly: true
+        identity_identifier:
+          type: string
           readOnly: true
     PatchedSoftwareMapping:
       type: object
@@ -18315,6 +20936,36 @@ components:
           type: integer
           nullable: true
         patch_version:
+          type: integer
+          nullable: true
+        architecture:
+          type: integer
+          nullable: true
+        package_format:
+          type: integer
+          nullable: true
+        source_package:
+          type: integer
+          nullable: true
+        source_version:
+          type: integer
+          nullable: true
+        package_origin:
+          type: integer
+          nullable: true
+        os_id:
+          type: integer
+          nullable: true
+        os_like:
+          type: integer
+          nullable: true
+        os_release:
+          type: integer
+          nullable: true
+        os_codename:
+          type: integer
+          nullable: true
+        running_kernel:
           type: integer
           nullable: true
     PatchedTemplate:
@@ -18505,6 +21156,20 @@ components:
         * `daily` - daily
         * `weekly` - weekly
         * `monthly` - monthly
+    ResolutionEnum:
+      enum:
+      - fixed
+      - uninstalled
+      - withdrawn
+      - identity_changed
+      - out_of_window
+      type: string
+      description: |-
+        * `fixed` - fixed
+        * `uninstalled` - uninstalled
+        * `withdrawn` - withdrawn
+        * `identity_changed` - identity_changed
+        * `out_of_window` - out_of_window
     Result:
       type: object
       description: This serializer class provides the API representation
@@ -18717,8 +21382,12 @@ components:
       properties:
         object:
           type: string
-          description: Target model key, e.g. 'InventoryBase', 'AccountinfoConfig',
-            'results', 'logs', 'snmpscanner', 'inventory_sections', 'software_dictionary_entries'.
+          description: 'Target model key, e.g. ''InventoryBase'', ''AccountinfoConfig'',
+            ''results'', ''logs'', ''snmpscanner'', ''inventory_sections'', ''software_dictionary_entries'',
+            ''vulnerabilities'' (open vulnerabilities, exclusions applied: vuln_id,
+            level, cvss_score, epss, kev, fix_available, software_name, version, first_seen)
+            or ''security'' (the machine: status, cves, cves_fixable); these two need
+            the permission to see the vulnerabilities.'
         route:
           type: string
           description: Frontend route associated with the condition.
@@ -18730,8 +21399,9 @@ components:
           description: Field type hint, e.g. 'string', 'select', 'checkbox'.
         operator:
           type: string
-          description: Lookup operator, e.g. 'exact', 'iexact', 'icontains', 'istartswith',
-            'iendswith'.
+          description: 'Lookup operator: ''exact'', ''iexact'', ''contains'', ''icontains'',
+            ''startswith'', ''istartswith'', ''endswith'', ''iendswith'', ''gt'',
+            ''gte'', ''lt'', ''lte''.'
         value:
           description: Value to compare the field against.
         link:
@@ -19025,6 +21695,34 @@ components:
           minimum: -9223372036854775808
           format: int64
           nullable: true
+        platform_family:
+          type: string
+          nullable: true
+          maxLength: 16
+        platform_key:
+          type: string
+          nullable: true
+          maxLength: 64
+        architecture:
+          type: string
+          nullable: true
+          maxLength: 64
+        package_format:
+          type: string
+          nullable: true
+          maxLength: 64
+        source_package:
+          type: string
+          nullable: true
+          maxLength: 255
+        source_version:
+          type: string
+          nullable: true
+          maxLength: 128
+        package_origin:
+          type: string
+          nullable: true
+          maxLength: 128
         assets:
           type: array
           items:
@@ -19037,11 +21735,109 @@ components:
         installation_number:
           type: integer
           readOnly: true
+        identity_status:
+          type: string
+          readOnly: true
+        identity_product:
+          type: string
+          readOnly: true
+        identity_identifier:
+          type: string
+          readOnly: true
       required:
       - assets
       - id
+      - identity_identifier
+      - identity_product
+      - identity_status
       - installation_number
       - updated_at
+    SoftwareIdentity:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        entry:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        family:
+          type: string
+          readOnly: true
+        match_key:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/SoftwareIdentityStatusEnum'
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        scheme:
+          type: string
+          readOnly: true
+        identifier:
+          type: string
+          readOnly: true
+        product:
+          type: string
+          readOnly: true
+        version:
+          type: string
+          readOnly: true
+        score:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        candidates:
+          readOnly: true
+        decision:
+          type: integer
+          readOnly: true
+          nullable: true
+        index_version:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - candidates
+      - decision
+      - entry
+      - family
+      - id
+      - identifier
+      - index_version
+      - match_key
+      - name
+      - product
+      - reason
+      - scheme
+      - score
+      - status
+      - updated_at
+      - version
+    SoftwareIdentityStatusEnum:
+      enum:
+      - matched
+      - validated
+      - review
+      - none
+      - unsupported
+      type: string
+      description: |-
+        * `matched` - matched
+        * `validated` - validated
+        * `review` - review
+        * `none` - none
+        * `unsupported` - unsupported
     SoftwareMapping:
       type: object
       description: |-
@@ -19082,6 +21878,36 @@ components:
           type: integer
           nullable: true
         patch_version:
+          type: integer
+          nullable: true
+        architecture:
+          type: integer
+          nullable: true
+        package_format:
+          type: integer
+          nullable: true
+        source_package:
+          type: integer
+          nullable: true
+        source_version:
+          type: integer
+          nullable: true
+        package_origin:
+          type: integer
+          nullable: true
+        os_id:
+          type: integer
+          nullable: true
+        os_like:
+          type: integer
+          nullable: true
+        os_release:
+          type: integer
+          nullable: true
+        os_codename:
+          type: integer
+          nullable: true
+        running_kernel:
           type: integer
           nullable: true
       required:
@@ -19269,6 +22095,79 @@ components:
         * `public` - Public
         * `private_personal` - Private (Personal)
         * `private_group` - Private (Group)
+    Vulnerability:
+      type: object
+      description: Describes the model for the API schema; rows are built by security.reading.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vuln_id:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+        published:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        cvss_version:
+          type: string
+          readOnly: true
+        cvss_vector:
+          type: string
+          readOnly: true
+        cvss_score:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        distro_rating:
+          type: string
+          readOnly: true
+        kev:
+          type: boolean
+          readOnly: true
+        kev_date_added:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        epss:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        epss_percentile:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        url:
+          type: string
+          readOnly: true
+      required:
+      - cvss_score
+      - cvss_vector
+      - cvss_version
+      - distro_rating
+      - epss
+      - epss_percentile
+      - id
+      - kev
+      - kev_date_added
+      - modified
+      - published
+      - summary
+      - url
+      - vuln_id
     WindowsBuildMapping:
       type: object
       properties:
