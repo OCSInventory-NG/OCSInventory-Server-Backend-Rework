@@ -48,5 +48,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(create_connected_user_sections),
+        migrations.RunPython(create_connected_user_sections, migrations.RunPython.noop),
     ]

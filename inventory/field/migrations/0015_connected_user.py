@@ -30,5 +30,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(create_connected_user_fields),
+        migrations.RunPython(create_connected_user_fields, migrations.RunPython.noop),
     ]

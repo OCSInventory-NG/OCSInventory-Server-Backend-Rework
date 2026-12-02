@@ -20,5 +20,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(add_connected_user_sections_to_category),
+        migrations.RunPython(
+            add_connected_user_sections_to_category, migrations.RunPython.noop
+        ),
     ]
