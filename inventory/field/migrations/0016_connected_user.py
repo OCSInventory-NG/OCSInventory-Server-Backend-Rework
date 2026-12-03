@@ -25,10 +25,10 @@ def create_connected_user_fields(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("section", "0016_connected_user"),
-        ("field", "0014_containers"),
+        ("section", "0017_connected_user"),
+        ("field", "0015_software_identity_fields"),
     ]
 
     operations = [
-        migrations.RunPython(create_connected_user_fields),
+        migrations.RunPython(create_connected_user_fields, migrations.RunPython.noop),
     ]
