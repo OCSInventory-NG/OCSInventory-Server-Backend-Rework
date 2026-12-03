@@ -16,9 +16,11 @@ def add_connected_user_sections_to_category(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("category", "0006_containers"),
-        ("section", "0016_connected_user"),
+        ("section", "0017_connected_user"),
     ]
 
     operations = [
-        migrations.RunPython(add_connected_user_sections_to_category),
+        migrations.RunPython(
+            add_connected_user_sections_to_category, migrations.RunPython.noop
+        ),
     ]

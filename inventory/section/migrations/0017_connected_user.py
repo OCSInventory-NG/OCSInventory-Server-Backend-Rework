@@ -43,10 +43,10 @@ def create_connected_user_sections(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("section", "0015_containers"),
+        ("section", "0016_software_identity_sections"),
         ("template", "0006_linux_extended_rhel"),
     ]
 
     operations = [
-        migrations.RunPython(create_connected_user_sections),
+        migrations.RunPython(create_connected_user_sections, migrations.RunPython.noop),
     ]
