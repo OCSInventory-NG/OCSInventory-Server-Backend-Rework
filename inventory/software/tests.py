@@ -1216,7 +1216,7 @@ class TestDefaultTemplates:
 
         assert "@{Name='DisplayVersionMajor'" in target
         assert "@{Name='DisplayVersionMinor'" in target
-        assert target.count("-ExcludeProperty") == 1
+        assert target.count("-ExcludeProperty PSProvider, PSDrive") == 1
         assert default_field("Windows", "SOFTWARES", "MAJOR").retrieval_value == (
             "DisplayVersionMajor"
         )

@@ -259,7 +259,7 @@ def restore_rhel_running_process(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("section", "0016_software_identity_sections"),
+        ("section", "0018_windows_softwares_installpath"),
     ]
 
     operations = [

@@ -113,7 +113,7 @@ def restore_debian_firewall_rules(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("field", "0015_software_identity_fields"),
+        ("field", "0016_connected_user"),
     ]
 
     operations = [
