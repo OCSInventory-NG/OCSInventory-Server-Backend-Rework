@@ -209,3 +209,51 @@ class TestConnectedUserSection:
         assert section.is_active is True
         assert [field.name for field in section.fields.all()] == ["USER NAME"]
         assert section.category_set.filter(name="Administrative data").exists()
+
+
+def shipped_section(template, name):
+    return Section.objects.get(
+        name=name, template__name=template, template__is_protected=True
+    )
+
+
+@pytest.mark.django_db
+class TestLinuxExtendedSectionFixes:
+    def test_debian_user_crontabs_read_the_user_from_the_path(self):
+        section = shipped_section("Linux Extended (Debian based)", "CRON TAB TASKS")
+
+        assert 'grep -rH --include="*"' in section.target
+        assert "is_sys=not p.startswith('/var/spool/cron/');" in section.target
+        assert "else p.split('/')[-1];" in section.target
+
+    def test_debian_user_crontabs_are_read_once(self):
+        section = shipped_section("Linux Extended (Debian based)", "CRON TAB TASKS")
+
+        assert "/var/spool/cron/crontabs/" not in section.target
+
+    def test_rhel_certificates_print_the_authority(self):
+        section = shipped_section("Linux Extended (RHEL based)", "SECURITY CERTIFICATE")
+
+        assert r"\nAUTHORITY=%s\n" in section.target
+
+    def test_rhel_crontabs_are_the_files_cron_reads(self):
+        section = shipped_section("Linux Extended (RHEL based)", "CRON TAB TASKS")
+
+        assert section.target.startswith(
+            "find /etc/crontab /etc/cron.d/ /var/spool/cron/ -type f 2>/dev/null"
+        )
+
+    @pytest.mark.parametrize(
+        "template", ["Linux Extended (Debian based)", "Linux Extended (RHEL based)"]
+    )
+    def test_processes_read_the_full_start_date(self, template):
+        section = shipped_section(template, "RUNNING PROCESS")
+
+        assert section.target.startswith(
+            "LC_ALL=C ps -eo user=,pid=,pcpu=,pmem=,vsz=,tty=,lstart=,args="
+        )
+
+    def test_rhel_system_crontabs_read_the_user_of_each_line(self):
+        section = shipped_section("Linux Extended (RHEL based)", "CRON TAB TASKS")
+
+        assert 'if [ -n "$owner" ]; then user=$owner;' in section.target

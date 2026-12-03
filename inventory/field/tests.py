@@ -159,3 +159,39 @@ class TestFieldFilterBySection:
 
         assert response.status_code == 200
         assert response.data == []
+
+
+def shipped_field(template, section, name):
+    return Field.objects.get(
+        name=name,
+        section__name=section,
+        section__template__name=template,
+        section__template__is_protected=True,
+    )
+
+
+@pytest.mark.django_db
+class TestLinuxExtendedFieldFixes:
+    def test_debian_log_date_reads_the_underscore(self):
+        field = shipped_field("Linux Extended (Debian based)", "UPTIME", "LOG DATE")
+
+        assert field.retrieval_value == "LOG_DATE=(.+)"
+
+    def test_debian_process_memory_stops_at_the_next_key(self):
+        field = shipped_field(
+            "Linux Extended (Debian based)", "RUNNING PROCESS", "PROCESS MEMORY"
+        )
+
+        assert field.retrieval_value == r"PROCESSMEMORY=(\S+)"
+
+    def test_debian_tty_reads_the_whole_terminal(self):
+        field = shipped_field("Linux Extended (Debian based)", "RUNNING PROCESS", "TTY")
+
+        assert field.retrieval_value == r"TTY=(\S+)"
+
+    def test_debian_firewall_comment_reads_up_to_other(self):
+        field = shipped_field(
+            "Linux Extended (Debian based)", "FIREWALL RULES", "COMMENT"
+        )
+
+        assert field.retrieval_value == "COMMENT=(.*?) OTHER="
