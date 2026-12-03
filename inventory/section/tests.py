@@ -167,6 +167,24 @@ class TestSectionDelete:
 
 
 @pytest.mark.django_db
+class TestWindowsSoftwaresTarget:
+    @pytest.mark.parametrize("template_name", ["Windows", "Windows Extended"])
+    def test_drops_registry_values_named_like_computed_columns(self, template_name):
+        section = Section.objects.get(
+            name="SOFTWARES",
+            template__name=template_name,
+            template__os="WIN",
+            template__is_protected=True,
+        )
+
+        assert (
+            "Select-Object -Property * -ExcludeProperty LanguageName, "
+            "InstallDateFormatted, InstallPath, ExecutableName, VersionPatch | "
+            "Select-Object -Property *, @{Name='LanguageName'"
+        ) in section.target
+
+
+@pytest.mark.django_db
 class TestConnectedUserSection:
     @pytest.mark.parametrize(
         "template_name, os",
