@@ -87,9 +87,7 @@ class LegacyXMLParser(XMLParser):
             # Transforming the section to a list if it is a dictionary
             template_inventory = {}
             for key, value in request_data.items():
-                if isinstance(value, dict):
-                    template_inventory[key] = [value]
-                else:
-                    template_inventory[key] = value
+                items = value if isinstance(value, list) else [value]
+                template_inventory[key] = [i for i in items if isinstance(i, dict)]
             template_data["template_inventory"] = template_inventory
         return template_data

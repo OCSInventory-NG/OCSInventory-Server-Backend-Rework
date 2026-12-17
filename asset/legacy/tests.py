@@ -116,6 +116,24 @@ class TestLegacyXMLParserUnit:
         assert data["srcmac"] == "00:11:22:33:44:55"
         assert data["agent"] == "OCS-Agent"
 
+    def test_empty_sections_are_dropped(self):
+        class FakeRequest:
+            META = {}
+
+        xml = inventory_xml().replace(
+            "<NETWORKS>",
+            "<STORAGES></STORAGES><STORAGES><NAME>sda</NAME></STORAGES>"
+            "<VIDEOS/><NETWORKS>",
+        )
+        parser = LegacyXMLParser()
+
+        data = parser.parse(
+            io.BytesIO(compress_xml(xml)), parser_context={"request": FakeRequest()}
+        )
+
+        assert data["template_inventory"]["STORAGES"] == [{"NAME": "sda"}]
+        assert data["template_inventory"]["VIDEOS"] == []
+
     def test_get_first_up_network_mac_skips_down_interfaces(self):
         parser = LegacyXMLParser()
         networks = [
