@@ -134,6 +134,23 @@ class TestLegacyXMLParserUnit:
         assert data["template_inventory"]["STORAGES"] == [{"NAME": "sda"}]
         assert data["template_inventory"]["VIDEOS"] == []
 
+    def test_empty_content_is_parsed(self):
+        class FakeRequest:
+            META = {}
+
+        xml = (
+            "<REQUEST><QUERY>INVENTORY</QUERY><DEVICEID>uuid-asset-1</DEVICEID>"
+            "<CONTENT></CONTENT></REQUEST>"
+        )
+        parser = LegacyXMLParser()
+
+        data = parser.parse(
+            io.BytesIO(compress_xml(xml)), parser_context={"request": FakeRequest()}
+        )
+
+        assert data["uuid"] == "uuid-asset-1"
+        assert data["template_inventory"] == {}
+
     def test_get_first_up_network_mac_skips_down_interfaces(self):
         parser = LegacyXMLParser()
         networks = [

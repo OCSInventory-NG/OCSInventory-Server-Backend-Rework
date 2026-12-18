@@ -50,10 +50,11 @@ class LegacyXMLParser(XMLParser):
         # data = xmltodict.parse(stream.read())
 
         template_data = {}
-        request_data = data.get("REQUEST", {}).get("CONTENT", {})
+        request = data.get("REQUEST") or {}
+        request_data = request.get("CONTENT") or {}
 
         # Set the query
-        template_data["query"] = data.get("REQUEST", {}).get("QUERY", "Empty")
+        template_data["query"] = request.get("QUERY", "Empty")
 
         if template_data["query"] != "PROLOG":
             template_data["name"] = self.get_nested(request_data, ["HARDWARE", "NAME"])
@@ -67,7 +68,7 @@ class LegacyXMLParser(XMLParser):
             template_data["osversion"] = self.get_nested(
                 request_data, ["HARDWARE", "OSVERSION"]
             )
-            template_data["uuid"] = data.get("REQUEST", {}).get("DEVICEID", "Empty")
+            template_data["uuid"] = request.get("DEVICEID", "Empty")
 
             template_data["srcip"] = self.get_nested(
                 request_data, ["HARDWARE", "IPADDR"]
