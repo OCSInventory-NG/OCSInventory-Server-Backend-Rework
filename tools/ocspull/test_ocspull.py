@@ -100,7 +100,8 @@ def test_check_only_accepts_the_validation_error_on_writes(status, failures):
     assert ocspull.check("DST", DeniedApi(status)) == failures
 
 
-def test_command_line_wins_over_environment(monkeypatch):
+def test_command_line_wins_over_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOG_FILE", str(tmp_path / "ocspull.log"))
     for prefix in ("SRC", "DST"):
         for name in ("URL", "USER", "PASSWORD"):
             monkeypatch.setenv(f"{prefix}_{name}", f"env-{prefix}-{name}")
