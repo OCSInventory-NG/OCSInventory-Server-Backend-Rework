@@ -275,14 +275,16 @@ def main():
     parser.add_argument(
         "--state-file",
         metavar="PATH",
-        default=os.getenv("STATE_FILE") or "/var/lib/ocspull/state.json",
+        default=os.getenv("STATE_FILE")
+        or "/usr/lib/ocsinventory-backend/ocspull-state.json",
         help="file remembering what was already pulled",
     )
     parser.add_argument(
         "--log-file",
         metavar="PATH",
-        default=os.getenv("LOG_FILE"),
-        help="log to this file instead of the console",
+        default=os.getenv("LOG_FILE")
+        or "/usr/share/ocsinventory-backend/logs/ocspull.log",
+        help="log to this file in addition to the console",
     )
     args = parser.parse_args()
     missing = [
@@ -295,7 +297,10 @@ def main():
         parser.error(f"missing settings: {', '.join(missing)}")
     try:
         logging.basicConfig(
-            filename=args.log_file or None,
+            handlers=[
+                logging.StreamHandler(sys.stdout),
+                logging.FileHandler(args.log_file),
+            ],
             level=logging.INFO,
             format="[%(levelname)s][%(asctime)s]: %(message)s",
         )
