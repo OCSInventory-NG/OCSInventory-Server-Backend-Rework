@@ -1,8 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
-import pytest
-
 import ocspull
+import pytest
 
 NOW = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
 
