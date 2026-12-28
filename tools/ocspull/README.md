@@ -71,7 +71,7 @@ Run the first synchronization:
 Schedule it in `/etc/cron.d/ocspull`, here every 15 minutes:
 
 ```text
-*/15 * * * * root set -a; . /etc/ocspull.env; flock -n /run/ocspull.lock /opt/ocspull/ocspull.py --log-file /var/log/ocspull.log
+*/15 * * * * root set -a; . /etc/ocspull.env; flock -n /run/ocspull.lock /opt/ocspull/ocspull.py > /dev/null
 ```
 
 ## Options
@@ -88,8 +88,8 @@ command line. The command line wins when both are set.
 | `--dst-user`     | `DST_USER`     | Account on the destination                          |
 | `--dst-password` | `DST_PASSWORD` | Password on the destination                         |
 | `--ca-file`      | `CA_FILE`      | Additional CA certificate to trust                  |
-| `--state-file`   | `STATE_FILE`   | Defaults to `/var/lib/ocspull/state.json`           |
-| `--log-file`     | `LOG_FILE`     | Append the logs to this file instead of the console |
+| `--state-file`   | `STATE_FILE`   | What was already pulled, defaults to `/usr/lib/ocsinventory-backend/ocspull-state.json` |
+| `--log-file`     | `LOG_FILE`     | Log file, defaults to `/usr/share/ocsinventory-backend/logs/ocspull.log` |
 | `--test`         |                | Check the connection and the permissions, then exit |
 
 Example without any environment file:
@@ -102,7 +102,10 @@ Example without any environment file:
 
 Passwords given on the command line are visible to the other users of the server (`ps`) and kept in the shell history: prefer the environment file for them.
 
-The exit code is 0 on success and 1 when a check or an asset failed. The log file is not rotated by the script.
+The exit code is 0 on success and 1 when a check or an asset failed. Logs are
+printed on the console and appended to the log file, which is not rotated by the
+script. The directory of the log file must exist: set `LOG_FILE` when the script
+runs on a server without the backend package.
 
 ## Behavior
 
