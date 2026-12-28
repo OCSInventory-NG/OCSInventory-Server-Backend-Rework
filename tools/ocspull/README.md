@@ -37,24 +37,72 @@ install -D -m 755 ocspull.py /opt/ocspull/ocspull.py
 install -m 600 ocspull.env.example /etc/ocspull.env
 ```
 
-Edit `/etc/ocspull.env`, then run it once by hand:
+Edit `/etc/ocspull.env`, then check the connection and the permissions of both
+accounts. Nothing is copied or stored:
 
 ```bash
 set -a; . /etc/ocspull.env; set +a
-/opt/ocspull/ocspull.py
+/opt/ocspull/ocspull.py --test
 ```
 
 Expected output:
 
 ```text
-12 inventories synchronized, 0 errors, 12 assets on the source
+[INFO][2026-01-01 12:00:00,000]: SRC connection: OK (https://source.example.com)
+[INFO][2026-01-01 12:00:00,100]: SRC view assets: OK (12 visible)
+[INFO][2026-01-01 12:00:00,200]: SRC view inventory sections: OK
+[INFO][2026-01-01 12:00:00,300]: SRC view templates: OK
+[INFO][2026-01-01 12:00:00,400]: DST connection: OK (http://127.0.0.1:8081)
+[INFO][2026-01-01 12:00:00,500]: DST view assets: OK (40 visible)
+[INFO][2026-01-01 12:00:00,600]: DST add assets: OK
+[INFO][2026-01-01 12:00:00,700]: DST change assets: OK
+[INFO][2026-01-01 12:00:00,800]: Test passed
+```
+
+If fewer assets than expected are visible on the source, the account is limited
+to some asset groups.
+
+Run the first synchronization:
+
+```bash
+/opt/ocspull/ocspull.py
 ```
 
 Schedule it in `/etc/cron.d/ocspull`, here every 15 minutes:
 
 ```text
-*/15 * * * * root set -a; . /etc/ocspull.env; flock -n /run/ocspull.lock /opt/ocspull/ocspull.py >> /var/log/ocspull.log 2>&1
+*/15 * * * * root set -a; . /etc/ocspull.env; flock -n /run/ocspull.lock /opt/ocspull/ocspull.py --log-file /var/log/ocspull.log
 ```
+
+## Options
+
+Every setting can come from the environment (`/etc/ocspull.env` above) or from the
+command line. The command line wins when both are set.
+
+| Option           | Variable       | Setting                                             |
+| ---------------- | -------------- | --------------------------------------------------- |
+| `--src-url`      | `SRC_URL`      | Backend the inventories are read from               |
+| `--src-user`     | `SRC_USER`     | Account on the source                               |
+| `--src-password` | `SRC_PASSWORD` | Password on the source                              |
+| `--dst-url`      | `DST_URL`      | Backend the inventories are written to              |
+| `--dst-user`     | `DST_USER`     | Account on the destination                          |
+| `--dst-password` | `DST_PASSWORD` | Password on the destination                         |
+| `--ca-file`      | `CA_FILE`      | Additional CA certificate to trust                  |
+| `--state-file`   | `STATE_FILE`   | Defaults to `/var/lib/ocspull/state.json`           |
+| `--log-file`     | `LOG_FILE`     | Append the logs to this file instead of the console |
+| `--test`         |                | Check the connection and the permissions, then exit |
+
+Example without any environment file:
+
+```bash
+/opt/ocspull/ocspull.py --test \
+  --src-url https://source.example.com --src-user ocspull --src-password 'xxx' \
+  --dst-url http://127.0.0.1:8081 --dst-user ocspull --dst-password 'xxx'
+```
+
+Passwords given on the command line are visible to the other users of the server (`ps`) and kept in the shell history: prefer the environment file for them.
+
+The exit code is 0 on success and 1 when a check or an asset failed. The log file is not rotated by the script.
 
 ## Behavior
 
@@ -62,8 +110,8 @@ Schedule it in `/etc/cron.d/ocspull`, here every 15 minutes:
   half received inventory is never pulled.
 - The first time an asset is seen, it is skipped if the destination already
   holds a more recent inventory.
-- `ERROR` lines are retried on the next run, and the exit code is 1.
-- `PARTIAL` lines mean that a section or a field is missing from the destination
+- Assets logged as `ERROR` are retried on the next run.
+- `PARTIAL` warnings mean that a section or a field is missing from the destination
   template. The rest is stored, and the asset is only sent again after its next
   inventory.
 - Deletions, administrative data and deployments are not synchronized.
