@@ -82,6 +82,8 @@ class DynaGroups(AbstractTask):
         try:
             logger.debug(f"Running search query: {search}")
             search_view = SearchView()
+            if isinstance(search, dict):
+                search = search.get("search_data")
             assets = search_view.process_search(search)
             asset_count = assets.count()
             logger.debug(f"Search query returned {asset_count} assets")
@@ -94,12 +96,12 @@ class DynaGroups(AbstractTask):
             logger.error(
                 f"Database error while running search query: {e}", exc_info=True
             )
-            return []
+            raise
         except Exception as e:
             logger.error(
                 f"Unexpected error while running search query: {e}", exc_info=True
             )
-            return []
+            raise
 
     def update_assets_list(self, group, assets):
         """
@@ -112,7 +114,7 @@ class DynaGroups(AbstractTask):
                 f" with {asset_count} assets"
             )
             group.assets.set(assets)
-            group.save()
+            group.save(update_fields=["last_updated"])
             logger.info(f"Successfully updated assets list for group {group.name}")
         except DatabaseError as e:
             logger.error(
