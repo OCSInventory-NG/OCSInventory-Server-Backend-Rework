@@ -117,6 +117,26 @@ def test_a_dynamic_group_keeps_its_machines_when_its_search_is_refused(admin_use
     assert list(valid.assets.all()) == [kept]
 
 
+@pytest.mark.django_db
+def test_a_dynamic_group_accepts_the_stored_search_payload(admin_user):
+    asset = make_asset("srv-01")
+    group = AssetGroup.objects.create(
+        name="servers",
+        user=admin_user,
+        visibility="public",
+        is_dynamic=True,
+        search={
+            "grouped": True,
+            "ungroup": False,
+            "search_data": [[condition("name", "srv")]],
+        },
+    )
+
+    DynaGroups().execute()
+
+    assert list(group.assets.all()) == [asset]
+
+
 # Security criteria
 
 

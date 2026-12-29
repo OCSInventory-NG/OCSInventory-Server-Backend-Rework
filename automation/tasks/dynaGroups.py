@@ -82,6 +82,8 @@ class DynaGroups(AbstractTask):
         try:
             logger.debug(f"Running search query: {search}")
             search_view = SearchView()
+            if isinstance(search, dict):
+                search = search.get("search_data", [])
             assets = search_view.process_search(search)
             asset_count = assets.count()
             logger.debug(f"Search query returned {asset_count} assets")
