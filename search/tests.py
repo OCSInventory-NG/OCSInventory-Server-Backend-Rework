@@ -137,6 +137,68 @@ def test_a_dynamic_group_accepts_the_stored_search_payload(admin_user):
     assert list(group.assets.all()) == [asset]
 
 
+@pytest.mark.django_db
+@pytest.mark.parametrize("payload", [{}, {"grouped": True}])
+def test_a_dynamic_group_keeps_its_machines_without_search_data(admin_user, payload):
+    kept = make_asset("srv-01")
+    group = AssetGroup.objects.create(
+        name="servers",
+        user=admin_user,
+        visibility="public",
+        is_dynamic=True,
+        search=payload,
+    )
+    group.assets.add(kept)
+
+    DynaGroups().execute()
+
+    assert list(group.assets.all()) == [kept]
+
+
+@pytest.mark.django_db
+def test_a_dynamic_group_keeps_its_machines_when_its_search_fails(admin_user):
+    kept = make_asset("srv-01")
+    group = AssetGroup.objects.create(
+        name="servers",
+        user=admin_user,
+        visibility="public",
+        is_dynamic=True,
+        search=[[condition("id", "abc", "exact")]],
+    )
+    group.assets.add(kept)
+
+    DynaGroups().execute()
+
+    assert list(group.assets.all()) == [kept]
+
+
+@pytest.mark.django_db
+def test_a_dynamic_group_edited_during_the_task_keeps_the_edit(admin_user, monkeypatch):
+    asset = make_asset("srv-01")
+    group = AssetGroup.objects.create(
+        name="servers",
+        user=admin_user,
+        visibility="public",
+        is_dynamic=True,
+        search=[[condition("name", "srv")]],
+    )
+    before = group.last_updated
+    run_search_query = DynaGroups.run_search_query
+
+    def edit_then_search(task, search):
+        AssetGroup.objects.filter(pk=group.pk).update(name="renamed")
+        return run_search_query(task, search)
+
+    monkeypatch.setattr(DynaGroups, "run_search_query", edit_then_search)
+
+    DynaGroups().execute()
+
+    group.refresh_from_db()
+    assert group.name == "renamed"
+    assert group.last_updated > before
+    assert list(group.assets.all()) == [asset]
+
+
 # Security criteria
 
 
