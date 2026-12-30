@@ -70,6 +70,16 @@ class InventoryBaseSerializer(ExpandableFieldsMixin, ModelSerializer):
         if not (accountinfo and accountinfo.lower() == "true"):
             return representation
 
+        # accountinfo holds administrative data (TAG, location...): only
+        # readers holding the accountinfo permission get it, so a user
+        # (or agent account) with view_inventorybase alone cannot read it
+        if not (
+            request is not None
+            and request.user.is_authenticated
+            and request.user.has_perm("accountinfo.view_accountinfodata")
+        ):
+            return representation
+
         # get the accountinfo data first return if not found
         data = AccountinfoData.objects.filter(object_id=representation["id"]).first()
         if not data:

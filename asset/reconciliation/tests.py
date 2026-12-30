@@ -24,6 +24,12 @@ def asset(template):
     )
 
 
+@pytest.fixture
+def agent_client(make_api_client):
+    """A client authenticated like a stock AgentInventory service account."""
+    return make_api_client("add_inventorybase", "change_inventorybase")
+
+
 def set_server_config(entries):
     config = Config.objects.get(name="server")
     config.value = entries
@@ -154,37 +160,42 @@ class TestReconciliationServiceFormatInfo:
 
 @pytest.mark.django_db
 class TestReconciliationView:
-    def test_returns_asset_id_when_found(self, asset):
-        client = APIClient()
-
-        response = client.post(
+    def test_returns_asset_id_when_found(self, asset, agent_client):
+        response = agent_client.post(
             "/asset/reconciliation/", {"uuid": "uuid-asset-1"}, format="json"
         )
 
         assert response.status_code == 200
         assert response.data["id"] == asset.id
 
-    def test_returns_false_when_not_found(self):
-        client = APIClient()
-
-        response = client.post(
+    def test_returns_false_when_not_found(self, agent_client):
+        response = agent_client.post(
             "/asset/reconciliation/", {"uuid": "does-not-exist"}, format="json"
         )
 
         assert response.status_code == 200
         assert response.data["id"] is False
 
-    def test_does_not_require_authentication(self):
-        client = APIClient()
+    def test_requires_authentication(self):
+        """An anonymous request is challenged, no more existence oracle."""
+        response = APIClient().post(
+            "/asset/reconciliation/", {"uuid": "x"}, format="json"
+        )
+
+        assert response.status_code == 401
+
+    def test_requires_inventory_permission(self, make_api_client):
+        client = make_api_client("view_inventorybase")
 
         response = client.post("/asset/reconciliation/", {"uuid": "x"}, format="json")
 
-        assert response.status_code == 200
+        assert response.status_code == 403
 
-    def test_returns_400_when_reconciliation_field_missing(self):
+    def test_returns_400_when_reconciliation_field_missing(self, agent_client):
         set_server_config([{"name": "duplicate_reconciliation", "value": "uuid, name"}])
-        client = APIClient()
 
-        response = client.post("/asset/reconciliation/", {"uuid": "x"}, format="json")
+        response = agent_client.post(
+            "/asset/reconciliation/", {"uuid": "x"}, format="json"
+        )
 
         assert response.status_code == 400

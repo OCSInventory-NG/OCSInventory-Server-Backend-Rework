@@ -28,6 +28,12 @@ class AccountinfoSearchMixin:
         if not term or not asked or not self.accountinfo_slug:
             return super().filter_queryset(queryset)
 
+        # Matching rows against administrative data is a read of that
+        # data: without the accountinfo permission the result set would
+        # still leak which assets carry a given TAG or location value.
+        if not self.request.user.has_perm("accountinfo.view_accountinfodata"):
+            return super().filter_queryset(queryset)
+
         matched = AccountinfoSearch(
             self.accountinfo_slug, self.accountinfo_target
         ).matching_object_ids(term)

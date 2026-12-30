@@ -8,6 +8,7 @@ from asset.reconciliation.serializers import (
 )
 from asset.services import ReconciliationService
 from drf_spectacular.utils import extend_schema
+from permission.permissions import DefaultModelPermissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -22,7 +23,13 @@ class ReconciliationView(APIView):
     Returns {"id": asset_id} if found, else {"id": False}.
     """
 
-    permission_classes = []
+    # The endpoint reveals asset existence (and the asset id) based on
+    # reconciliation data: only authenticated inventory writers may ask.
+    # POST maps to add_inventorybase in perms_map, so a custom update-only
+    # agent group (change without add) also needs add_inventorybase here.
+    permission_classes = [DefaultModelPermissions]
+
+    queryset = InventoryBase.objects.none()
 
     LOGGER = logging.getLogger(__name__)
 
