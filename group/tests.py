@@ -1,8 +1,47 @@
 import pytest
 from asset.asset_group.models import AssetGroup
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from group.models import GroupAssetScope
 from mgmt.management.commands.migrate import Command as MigrateCommand
+
+
+@pytest.mark.django_db
+def test_agent_inventory_group_has_no_console_read_permissions():
+    MigrateCommand().assign_group_permissions()
+
+    group = Group.objects.get(name="AgentInventory")
+    codenames = set(group.permissions.values_list("codename", flat=True))
+
+    assert group.protection.is_protected
+    assert codenames == {
+        "view_agent_config",
+        "view_agent_base",
+        "add_log",
+        "add_inventorybase",
+        "change_inventorybase",
+        "view_template",
+    }
+    # the console read permissions grant every tenant's assets and the
+    # whole config table, agents must not hold them
+    assert "view_config" not in codenames
+    assert "view_inventorybase" not in codenames
+
+
+@pytest.mark.django_db
+def test_agent_deployment_group_keeps_only_functional_permissions():
+    MigrateCommand().assign_group_permissions()
+
+    group = Group.objects.get(name="AgentDeployment")
+    codenames = set(group.permissions.values_list("codename", flat=True))
+
+    assert group.protection.is_protected
+    assert codenames == {
+        "view_agent_config",
+        "view_deploymentaction",
+        "view_result",
+        "change_result",
+        "add_log",
+    }
 
 
 @pytest.mark.django_db
@@ -14,17 +53,32 @@ def test_snmp_scanner_group_gets_scanner_permissions():
 
     assert group.protection.is_protected
     assert codenames == {
-        "view_config",
+        "view_agent_config",
+        "view_agent_base",
         "view_snmpconfig",
         "view_snmpscanner",
         "add_snmpscanner",
         "change_snmpscanner",
         "add_inventorybase",
         "change_inventorybase",
-        "view_inventorybase",
-        "view_template",
         "add_log",
     }
+
+
+@pytest.mark.django_db
+def test_assign_group_permissions_strips_over_broad_permissions():
+    """Existing installs lose the console permissions on the next migrate."""
+    group = Group.objects.get(name="AgentInventory")
+    over_broad = Permission.objects.filter(
+        codename__in=["view_config", "view_inventorybase"]
+    )
+    group.permissions.add(*over_broad)
+
+    MigrateCommand().assign_group_permissions()
+
+    assert set(group.permissions.values_list("codename", flat=True)).isdisjoint(
+        {"view_config", "view_inventorybase"}
+    )
 
 
 def _scoped_group(name, asset_groups):

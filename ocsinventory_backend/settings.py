@@ -264,8 +264,18 @@ REST_KNOX = {
     "AUTO_REFRESH": TOKEN_AUTO_REFRESH,
 }
 
-# CORS Allow all during dev
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS: all origins are allowed only as an opt-in. The default follows
+# DEBUG (convenient in development, restrictive in production, which runs
+# with DEBUG=False). In production, list the frontend origin(s) in
+# CORS_ALLOWED_ORIGINS instead.
+CORS_ALLOW_ALL_ORIGINS = (
+    os.getenv("CORS_ALLOW_ALL_ORIGINS", "True" if DEBUG else "False") == "True"
+)
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 # Database
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases

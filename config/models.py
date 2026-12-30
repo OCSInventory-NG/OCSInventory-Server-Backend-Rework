@@ -13,6 +13,12 @@ class Config(models.Model):
 
     class Meta:
         ordering = ["name"]
+        permissions = [
+            (
+                "view_agent_config",
+                "Can read the agent-facing configuration sections",
+            )
+        ]
 
     name = models.CharField(max_length=100, primary_key=True)
     value = models.JSONField()

@@ -15,6 +15,29 @@ from rest_framework.response import Response
 from virtualcolumn.models import VirtualCol
 
 
+class InventoryBasePermissions(DefaultModelPermissions):
+    """Console users list and read assets; agents only look up their own.
+
+    The console view_inventorybase permission grants everything. The
+    dedicated view_agent_base permission, held by the agent service
+    accounts, only allows retrieving an asset by id and the single-asset
+    ?uuid= lookup used by the SNMP scanner: no bulk listing, no search.
+    """
+
+    def has_permission(self, request, view):
+        if super().has_permission(request, view):
+            return True
+
+        if not request.user.is_authenticated:
+            return False
+        if not request.user.has_perm("inventory_base.view_agent_base"):
+            return False
+
+        if view.action == "retrieve":
+            return True
+        return view.action == "list" and "uuid" in request.query_params
+
+
 class InventoryBaseViewSet(
     AssetScopeMixin, AccountinfoSearchMixin, viewsets.OCSViewSet
 ):
@@ -26,7 +49,7 @@ class InventoryBaseViewSet(
     """
 
     # Need to have permissions to consult
-    permission_classes = [DefaultModelPermissions]
+    permission_classes = [InventoryBasePermissions]
 
     queryset = InventoryBase.objects.all()
     serializer_class = InventoryBaseSerializer

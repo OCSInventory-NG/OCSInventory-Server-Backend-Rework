@@ -53,7 +53,11 @@ class InventoryBase(models.Model):
             (
                 "view_all_assets",
                 "Can view all assets regardless of user group scope",
-            )
+            ),
+            (
+                "view_agent_base",
+                "Can look up assets through the agent-facing endpoints",
+            ),
         ]
 
 

@@ -12,6 +12,7 @@ from drf_spectacular.utils import extend_schema
 from inventory.field.models import Field
 from inventory.section.models import Section
 from inventory.software.services import SoftwareDictionaryService
+from permission.permissions import DefaultModelPermissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,7 +30,12 @@ class LegacyView(APIView):
     InventoryFieldSerializer
     """
 
-    permission_classes = []
+    # The legacy protocol is the XML counterpart of /asset/collection/:
+    # it creates and updates assets, so it requires the same permissions
+    # (add/change_inventorybase) and rejects unauthenticated requests.
+    permission_classes = [DefaultModelPermissions]
+
+    queryset = InventoryBase.objects.none()
 
     LOGGER = logging.getLogger(__name__)
 

@@ -88,6 +88,12 @@ def hardware_fields(section):
     }
 
 
+@pytest.fixture
+def agent_client(make_api_client):
+    """A client authenticated like a stock AgentInventory service account."""
+    return make_api_client("add_inventorybase", "change_inventorybase")
+
+
 @pytest.mark.django_db
 class TestLegacyXMLParserUnit:
     def test_parses_prolog_query_without_hardware_fields(self):
@@ -133,10 +139,8 @@ class TestLegacyXMLParserUnit:
 
 @pytest.mark.django_db
 class TestLegacyViewProlog:
-    def test_prolog_returns_send_response_without_creating_asset(self):
-        client = APIClient()
-
-        response = client.post(
+    def test_prolog_returns_send_response_without_creating_asset(self, agent_client):
+        response = agent_client.post(
             "/asset/legacy/",
             data=compress_xml(PROLOG_XML),
             content_type="application/x-compress",
@@ -145,8 +149,18 @@ class TestLegacyViewProlog:
         assert response.status_code == 200
         assert InventoryBase.objects.count() == 0
 
-    def test_does_not_require_authentication(self):
-        client = APIClient()
+    def test_requires_authentication(self):
+        """An anonymous request is challenged, the prolog no longer answers."""
+        response = APIClient().post(
+            "/asset/legacy/",
+            data=compress_xml(PROLOG_XML),
+            content_type="application/x-compress",
+        )
+
+        assert response.status_code == 401
+
+    def test_requires_inventory_permission(self, make_api_client):
+        client = make_api_client("view_inventorybase")
 
         response = client.post(
             "/asset/legacy/",
@@ -154,13 +168,13 @@ class TestLegacyViewProlog:
             content_type="application/x-compress",
         )
 
-        assert response.status_code == 200
+        assert response.status_code == 403
 
 
 @pytest.mark.django_db
 class TestLegacyViewCreate:
-    def test_creates_asset_from_inventory_query(self, template):
-        client = APIClient()
+    def test_creates_asset_from_inventory_query(self, template, agent_client):
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",
@@ -175,9 +189,9 @@ class TestLegacyViewCreate:
         assert asset.srcmac == "00:11:22:33:44:55"
 
     def test_creates_sections_from_template_inventory(
-        self, template, section, hardware_fields
+        self, template, section, hardware_fields, agent_client
     ):
-        client = APIClient()
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",
@@ -193,10 +207,12 @@ class TestLegacyViewCreate:
         field = InventoryField.objects.get(inventory_section=inventory_section)
         assert field.value == "asset-1"
 
-    def test_ignores_inactive_section(self, template, section, hardware_fields):
+    def test_ignores_inactive_section(
+        self, template, section, hardware_fields, agent_client
+    ):
         section.is_active = False
         section.save()
-        client = APIClient()
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",
@@ -211,7 +227,7 @@ class TestLegacyViewCreate:
 
 @pytest.mark.django_db
 class TestLegacyViewUpdate:
-    def test_updates_existing_asset_matched_by_uuid(self, template):
+    def test_updates_existing_asset_matched_by_uuid(self, template, agent_client):
         InventoryBase.objects.create(
             name="old-name",
             serial="SER-1",
@@ -220,7 +236,7 @@ class TestLegacyViewUpdate:
             template=template,
             is_template_forced=True,
         )
-        client = APIClient()
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",
@@ -232,7 +248,9 @@ class TestLegacyViewUpdate:
         asset = InventoryBase.objects.get(uuid="uuid-asset-1")
         assert asset.name == "new-name"
 
-    def test_update_replaces_section_items(self, template, section, hardware_fields):
+    def test_update_replaces_section_items(
+        self, template, section, hardware_fields, agent_client
+    ):
         asset = InventoryBase.objects.create(
             name="asset-1",
             serial="SER-1",
@@ -242,7 +260,7 @@ class TestLegacyViewUpdate:
             is_template_forced=True,
         )
         InventorySection.objects.create(base=asset, template_section=section)
-        client = APIClient()
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",
@@ -263,7 +281,9 @@ class TestLegacyViewUpdate:
         field = InventoryField.objects.get(inventory_section=inventory_section)
         assert field.value == "updated-name"
 
-    def test_update_ignores_inactive_section(self, template, section, hardware_fields):
+    def test_update_ignores_inactive_section(
+        self, template, section, hardware_fields, agent_client
+    ):
         asset = InventoryBase.objects.create(
             name="asset-1",
             serial="SER-1",
@@ -274,7 +294,7 @@ class TestLegacyViewUpdate:
         )
         section.is_active = False
         section.save()
-        client = APIClient()
+        client = agent_client
 
         response = client.post(
             "/asset/legacy/",

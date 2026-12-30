@@ -53,18 +53,28 @@ class Command(MigrateCommand):
             "super-admin": {"patterns": ["add_", "change_", "delete_", "view_"]},
             "admin": {"patterns": ["add_", "change_", "view_"]},
             "user": {"patterns": ["view_"]},
+            # Agent service accounts report data and read their own
+            # configuration through the agent-facing endpoints, they must
+            # not hold console read permissions: view_inventorybase and
+            # view_config grant every tenant's assets and the whole config
+            # table. The dedicated view_agent_base and view_agent_config
+            # permissions keep the agent flows working without them:
+            # agents retrieve their own asset (/asset/bases/<id>/, the
+            # ?uuid= lookup) and read /asset/configs/ and their own config
+            # sections, but cannot list other tenants' data.
             "AgentInventory": {
                 "patterns": [
-                    "view_config",
+                    "view_agent_config",
+                    "view_agent_base",
                     "add_log",
                     "add_inventorybase",
                     "change_inventorybase",
-                    "view_inventorybase",
                     "view_template",
                 ]
             },
             "AgentDeployment": {
                 "patterns": [
+                    "view_agent_config",
                     "view_deploymentaction",
                     "view_result",
                     "change_result",
@@ -73,15 +83,14 @@ class Command(MigrateCommand):
             },
             "SnmpScanner": {
                 "patterns": [
-                    "view_config",
+                    "view_agent_config",
+                    "view_agent_base",
                     "view_snmpconfig",
                     "view_snmpscanner",
                     "add_snmpscanner",
                     "change_snmpscanner",
                     "add_inventorybase",
                     "change_inventorybase",
-                    "view_inventorybase",
-                    "view_template",
                     "add_log",
                 ]
             },

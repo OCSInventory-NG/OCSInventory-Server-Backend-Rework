@@ -1,9 +1,32 @@
+from config.constants import AGENT_CONFIG_SECTIONS
 from config.models import Config
 from config.serializers import ConfigSerializer, ServerInfoSerializer
 from config.services import ServerInfoService
 from ocsinventory_backend.ocs_framework import viewsets
 from permission.permissions import DefaultModelPermissions
 from rest_framework.response import Response
+
+
+class ConfigPermissions(DefaultModelPermissions):
+    """
+    Console users manage the whole configuration table with the model
+    permissions (view_config and friends).
+
+    Agents and service accounts only hold the view_agent_config permission:
+    they may read the agent-facing sections (see config.constants) through
+    the /config/<name>/ detail route, but never list the whole table.
+    """
+
+    def has_permission(self, request, view):
+        if super().has_permission(request, view):
+            return True
+
+        return (
+            request.user.is_authenticated
+            and request.user.has_perm("config.view_agent_config")
+            and view.action == "retrieve"
+            and view.kwargs.get("pk") in AGENT_CONFIG_SECTIONS
+        )
 
 
 class ConfigViewSet(viewsets.OCSViewSet):
@@ -20,8 +43,8 @@ class ConfigViewSet(viewsets.OCSViewSet):
     # No id for config overriding reconciliation_field
     reconciliation_field = "name"
 
-    # Need to be authenticated to consult
-    permission_classes = [DefaultModelPermissions]
+    # Need to have permissions to consult
+    permission_classes = [ConfigPermissions]
 
     queryset = Config.objects.all()
     serializer_class = ConfigSerializer
