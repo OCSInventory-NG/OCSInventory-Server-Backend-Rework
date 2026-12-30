@@ -39,7 +39,12 @@ class AgentConfigViewSet(viewsets.OCSViewSet):
     serializer_class = ConfigSerializer
     http_method_names = ["get"]
 
+    def get_queryset(self):
+        # The section whitelist must apply to the detail route too:
+        # filtering only in list() let /asset/configs/<name>/ serve any
+        # config section (blacklist, server...) to agent accounts.
+        return super().get_queryset().filter(name__in=AGENT_CONFIG_SECTIONS)
+
     def list(self, request, *args, **kwargs):
-        queryset = self.queryset.filter(name__in=AGENT_CONFIG_SECTIONS)
-        serializer = ConfigSerializer(queryset, many=True)
+        serializer = ConfigSerializer(self.get_queryset(), many=True)
         return Response(serializer.data, status=200)

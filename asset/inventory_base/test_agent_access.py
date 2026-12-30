@@ -130,3 +130,67 @@ class TestAccountinfoDisclosure:
 
         assert response.status_code == 200
         assert "accountinfo" not in response.data
+
+    def test_search_does_not_leak_accountinfo_matches(
+        self, make_api_client, asset, tag_data
+    ):
+        """Regression: the quick search matched accountinfo values for
+        users without the accountinfo permission, leaking which assets
+        carry a given TAG."""
+        client = make_api_client("view_inventorybase")
+
+        response = client.get(
+            "/asset/bases/", {"accountinfo": "true", "search": "internal-tag"}
+        )
+
+        assert response.status_code == 200
+        assert [row["name"] for row in response.data] == []
+
+    def test_search_still_matches_with_accountinfo_permission(
+        self, make_api_client, asset, tag_data
+    ):
+        client = make_api_client("view_inventorybase", "view_accountinfodata")
+
+        response = client.get(
+            "/asset/bases/", {"accountinfo": "true", "search": "internal-tag"}
+        )
+
+        assert response.status_code == 200
+        assert [row["name"] for row in response.data] == ["asset-1"]
+
+
+@pytest.mark.django_db
+class TestAgentWriteGuard:
+    def test_agent_cannot_patch_arbitrary_asset(self, make_api_client, asset):
+        """Regression: change_inventorybase alone allowed PATCHing any
+        tenant's asset through the console viewset."""
+        client = make_api_client("view_agent_base", "change_inventorybase")
+
+        response = client.patch(
+            f"/asset/bases/{asset.id}/", {"name": "pwned"}, format="json"
+        )
+
+        assert response.status_code == 403
+        asset.refresh_from_db()
+        assert asset.name == "asset-1"
+
+    def test_agent_cannot_delete_arbitrary_asset(self, make_api_client, asset):
+        client = make_api_client(
+            "view_agent_base", "change_inventorybase", "delete_inventorybase"
+        )
+
+        response = client.delete(f"/asset/bases/{asset.id}/")
+
+        assert response.status_code == 403
+        assert InventoryBase.objects.filter(id=asset.id).exists()
+
+    def test_console_user_keeps_write_access(self, make_api_client, asset):
+        client = make_api_client("view_inventorybase", "change_inventorybase")
+
+        response = client.patch(
+            f"/asset/bases/{asset.id}/", {"name": "renamed"}, format="json"
+        )
+
+        assert response.status_code == 200
+        asset.refresh_from_db()
+        assert asset.name == "renamed"

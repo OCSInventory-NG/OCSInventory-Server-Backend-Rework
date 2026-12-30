@@ -22,9 +22,19 @@ class InventoryBasePermissions(DefaultModelPermissions):
     dedicated view_agent_base permission, held by the agent service
     accounts, only allows retrieving an asset by id and the single-asset
     ?uuid= lookup used by the SNMP scanner: no bulk listing, no search.
+
+    Agents write through /asset/collection/ (and the legacy endpoint),
+    never through this console viewset: without the write guard below,
+    their change_inventorybase permission would let them modify any
+    tenant's asset by id.
     """
 
     def has_permission(self, request, view):
+        if view.action in ("update", "partial_update", "destroy") and (
+            not request.user.has_perm("inventory_base.view_inventorybase")
+        ):
+            return False
+
         if super().has_permission(request, view):
             return True
 

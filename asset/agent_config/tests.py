@@ -61,3 +61,25 @@ class TestAgentConfigMethodRestrictions:
 
         assert response.status_code == 405
         assert not Config.objects.filter(name="custom").exists()
+
+
+@pytest.mark.django_db
+class TestAgentConfigDetailRoute:
+    def test_agent_permission_reads_whitelisted_section(self, make_api_client):
+        client = make_api_client("view_agent_config")
+
+        response = client.get("/asset/configs/agent/")
+
+        assert response.status_code == 200
+        assert response.data["name"] == "agent"
+
+    def test_detail_route_does_not_bypass_the_section_whitelist(self, make_api_client):
+        """Regression: list() filtered the sections but the default
+        retrieve() did not, so /asset/configs/blacklist/ served the
+        blacklist section to agent accounts."""
+        client = make_api_client("view_agent_config")
+
+        for name in ("blacklist", "server", "ipdiscover"):
+            response = client.get(f"/asset/configs/{name}/")
+
+            assert response.status_code == 404

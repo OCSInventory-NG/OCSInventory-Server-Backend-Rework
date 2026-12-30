@@ -25,6 +25,8 @@ class ReconciliationView(APIView):
 
     # The endpoint reveals asset existence (and the asset id) based on
     # reconciliation data: only authenticated inventory writers may ask.
+    # POST maps to add_inventorybase in perms_map, so a custom update-only
+    # agent group (change without add) also needs add_inventorybase here.
     permission_classes = [DefaultModelPermissions]
 
     queryset = InventoryBase.objects.none()
